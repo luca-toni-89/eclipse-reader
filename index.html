@@ -28,8 +28,9 @@ input{width:100%;accent-color:var(--gold);margin:7px 0 10px;height:22px}
 <header><div class="ring"></div><small>Blood Legacy</small><h1>ECLIPSE</h1><div class="sub">Luca Congiu &nbsp; · &nbsp; Deutsche Ausgabe</div></header>
 <main>
 <select id="ep" aria-label="Folge wählen"></select>
+<div style="margin:15px 0 8px"><button id="try" style="width:100%;color:var(--gold)">▷ Thorsten · KI-Stimme testen</button><p class="sub" style="margin:8px 0">Aktiviert den deutschen Erzähler. Erster Download rund 100 MB, am besten im WLAN. Die Stimme läuft auf deinem Gerät.</p></div>
 <details><summary>Stimme und Wiedergabe</summary>
-<label for="voice">Deutsche Gerätestimme</label><select id="voice"></select>
+<label for="voice">Erzähler</label><div class="row"><select id="voice" style="min-width:0"></select><button id="preview">Hörprobe</button></div>
 <label><input id="auto" type="checkbox" style="width:auto;height:auto" checked> Nächste Folge automatisch starten</label>
 <p class="sub">Tippe zum Springen auf einen Absatz. Beim Pausieren merkt sich dieser Browser den Absatz. In den Folgen 6 bis 8 gibt es fünf Lesestellen. Dort hält die Stimme an. Je nach Gerät kann die Wiedergabe beim Sperren des Bildschirms stoppen.</p>
 </details>
@@ -46,6 +47,7 @@ input{width:100%;accent-color:var(--gold);margin:7px 0 10px;height:22px}
 <select id="speed" aria-label="Tempo"><option value=".8">0,8×</option><option value=".9">0,9×</option><option value="1" selected>1×</option><option value="1.1">1,1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select>
 </div><button id="cont" hidden>Weiter</button>
 </div></footer>
+<script type="importmap">{"imports":{"onnxruntime-web":"./runtime.js"}}</script>
 <script src="book.js"></script>
 <script>
 const $=id=>document.getElementById(id),syn=window.speechSynthesis,key='eclipse-de-1';
@@ -55,14 +57,99 @@ const lines=()=>book[e].lines,read=()=>lines()[i][1],pad=n=>String(n).padStart(2
 book.forEach((v,j)=>$('ep').add(new Option(pad(j+1)+'   ·   '+v.name,j)));
 $('speed').value=pref.speed||'1';$('auto').checked=pref.auto!==false;
 function save(){try{localStorage.setItem(key,JSON.stringify({e,i,voice:selected,speed:$('speed').value,auto:$('auto').checked}))}catch{}}
+const neural='piper:thorsten',sampleText='Elias blieb stehen. Einen Augenblick lang war es vollkommen still. Dann hörte er es wieder. Zwei leise Schläge, direkt hinter der Tür.';
+let ctx,source,engine,pending=Promise.resolve(),demo=false;
+const memo=new Map();
+function rank(v){
+const name=v.name+' '+v.voiceURI;
+return (/premium|neural|natural/i.test(name)?50:/enhanced|erweitert|hochwertig/i.test(name)?35:0)+(/markus|yannick|stefan|viktor|conrad|daniel|martin/i.test(v.name)?14:0)+(/de.DE/i.test(v.lang)?3:0)-(/compact|espeak/i.test(name)?8:0)
+}
 function loadVoices(){
-voices=syn?syn.getVoices().filter(v=>/^de([-_]|$)/i.test(v.lang)):[];
-$('voice').replaceChildren(new Option('Automatisch · Deutsch',''));
+voices=syn?syn.getVoices().filter(v=>/^de([-_]|$)/i.test(v.lang)).sort((a,b)=>rank(b)-rank(a)):[];
+$('voice').replaceChildren(new Option('Automatisch · '+(voices[0]?.name||'Deutsch'),''),new Option('Thorsten · KI-Erzähler',neural));
 voices.forEach(v=>$('voice').add(new Option(v.name+' · '+v.lang,v.voiceURI)));
-if(voices.some(v=>v.voiceURI===selected))$('voice').value=selected;
+$('voice').value=selected===neural||voices.some(v=>v.voiceURI===selected)?selected:'';
 }
 loadVoices();if(syn)syn.onvoiceschanged=loadVoices;
-function stop(){token++;active=false;if(syn)syn.cancel()}
+function stop(){
+token++;active=false;demo=false;$('preview').textContent='Hörprobe';
+if(source){source.onended=null;try{source.stop()}catch{}source=null}
+if(syn)syn.cancel()
+}
+function unlock(){
+if(selected!==neural)return;
+try{ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume().catch(()=>{})}catch{}
+}
+function pieces(text){
+const out=[];
+for(const m of text.match(/[^.!?…]+[.!?…]*[”»“"]*\s*|[.!?…]+\s*/gu)||[text]){
+ if(out.length&&out.at(-1).length+m.length<=185)out[out.length-1]+=m;
+ else out.push(m)
+}
+return out.join('')===text?out:[text]
+}
+async function initModel(){
+if(!window.ort)await new Promise((ok,no)=>{
+ const el=document.createElement('script');el.src='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/ort.min.js';el.onload=ok;el.onerror=()=>no(Error('Laufzeit'));document.head.append(el)
+});
+const lib=await import('https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.3/dist/piper-tts-web.js');
+const session=await lib.TtsSession.create({voiceId:'de_DE-thorsten-medium',progress:p=>{
+if((demo||active)&&selected===neural&&p.loaded)$('msg').textContent='Thorsten lädt · '+Math.round(p.loaded/1048576)+' MB'
+}});
+return session
+}
+function buffer(text,id){
+if(!memo.has(text)){
+ const task=pending.then(async()=>{
+ if(id!==token)throw Error('Gestoppt');
+ engine??=initModel();
+ const model=await engine;
+ if(id!==token)throw Error('Gestoppt');
+ const blob=await model.predict(text);
+ const audio=await ctx.decodeAudioData(await blob.arrayBuffer());
+ if(!audio.duration||!audio.getChannelData(0).some(v=>Math.abs(v)>.001))throw Error('Stille');
+ return audio
+ });
+ pending=task.catch(()=>{memo.delete(text)});
+ memo.set(text,task);if(memo.size>5)memo.delete(memo.keys().next().value)
+}
+return memo.get(text)
+}
+async function playModel(text,id,end,ahead){
+let timer;
+try{
+ if(!ctx)throw Error('AudioContext');
+ $('msg').textContent=engine?'Thorsten bereitet den Text vor …':'Thorsten lädt. Beim ersten Mal kann das etwas dauern.';
+ const audio=await Promise.race([buffer(text,id),new Promise((_,no)=>timer=setTimeout(()=>no(Error('Zeitlimit')),120000))]);
+ if(id!==token)return;
+ if(ctx.state!=='running')throw Error('Audio pausiert');
+ source=ctx.createBufferSource();source.buffer=audio;source.connect(ctx.destination);
+ source.playbackRate.value=Math.pow(Number($('speed').value),.55);
+ source.onended=()=>{if(id===token){source=null;end()}};
+ source.start();
+ $('msg').textContent='Thorsten · '+(demo?'Hörprobe':'Erzähler')+' · '+audio.duration.toFixed(1).replace('.',',')+' s';
+ if(ahead)buffer(ahead,id).catch(()=>{});
+}catch(err){
+ if(id!==token)return;stop();paint(false);$('msg').textContent='Thorsten konnte nicht starten ('+String(err.message||err).slice(0,86)+'). Wähle eine Gerätestimme oder lade die Seite neu.';
+}finally{clearTimeout(timer)}
+}
+function device(text,id,end){
+if(!syn){fail();return}
+const u=new SpeechSynthesisUtterance(text);utter=u;
+const v=voices.find(v=>v.voiceURI===selected)||voices[0];if(v)u.voice=v;
+u.lang=v?.lang||'de-DE';u.rate=Number($('speed').value);
+u.onerror=()=>{if(id===token)fail()};
+u.onend=()=>{if(id===token)end()};
+try{syn.speak(u)}catch{fail()}
+}
+function preview(){
+const was=demo;stop();paint(false);if(was)return;
+unlock();demo=true;$('preview').textContent='Stopp';const id=token;
+const finish=()=>{if(id!==token)return;demo=false;$('preview').textContent='Hörprobe';paint(false)};
+if(selected===neural)playModel(sampleText,id,finish);else device(sampleText,id,finish)
+}
+$('preview').onclick=preview;
+$('try').onclick=()=>{selected=neural;$('voice').value=neural;save();stop();preview()};
 function render(){
 $('ep').value=e;$('title').textContent=book[e].name;$('num').textContent='Folge '+pad(e+1)+' / 10';$('pos').max=lines().length-1;
 $('pages').replaceChildren(...lines().map(([s,r],j)=>{let p=document.createElement('button');p.textContent=s;if(r)p.className='read';p.onclick=()=>go(e,j,active);return p}))
@@ -76,7 +163,7 @@ $('now').textContent=pad(e+1)+' · '+book[e].name;
 $('prev').disabled=!e&&!i;$('next').disabled=e===9&&i===lines().length-1;
 $('play').textContent=read()?'Zum Text':active?'Ⅱ Pause':ended?'↻ Von vorn':i||part?'▶ Weiter':'▶ Vorlesen';
 $('cont').hidden=!read();
-$('msg').textContent=read()?'Lesepause · Lies die orange markierten Absätze. Danach unten fortfahren.':!syn?'Dieser Browser unterstützt nur Lesen.':ended?'Folge beendet.':'';
+$('msg').textContent=read()?'Lesepause · Lies die orange markierten Absätze. Danach unten fortfahren.':!syn&&selected!==neural?'Dieser Browser unterstützt nur Lesen.':ended?'Folge beendet.':'';
 if(read())$('cont').textContent=resumeAt()[0]!==e?'Weiter zu Folge '+(e+2):'Nach dem Text weiterhören';
 if(scroll){const top=n.getBoundingClientRect().top;window.scrollBy(0,top-Math.max(18,(innerHeight-document.querySelector('footer').offsetHeight-n.offsetHeight)*.28))}
 save()
@@ -84,14 +171,10 @@ save()
 function resumeAt(){let j=i;while(lines()[j]?.[1])j++;return j===lines().length?[e+1,0]:[e,j]}
 function fail(){stop();paint(false);$('msg').textContent='Vorlesen konnte nicht starten. Wähle oben eine deutsche Stimme und tippe erneut auf Play.'}
 function talk(){
-if(!syn||read())return;
-let id=token,segments=lines()[i][0].match(/.{1,155}(?:\s+|$)|\S+/gu);
+if(read()||!active)return;
+let id=token,segments=pieces(lines()[i][0]);
 if(part>=segments.length)part=0;
-const u=new SpeechSynthesisUtterance(segments[part]);utter=u;
-let v=voices.find(v=>v.voiceURI===selected);if(v)u.voice=v;
-u.lang=v?.lang||'de-DE';u.rate=Number($('speed').value);
-u.onerror=()=>{if(id===token)fail()};
-u.onend=()=>{
+const end=()=>{
  if(id!==token||!active)return;
  if(++part<segments.length){talk();return}
  part=0;
@@ -100,23 +183,26 @@ u.onend=()=>{
  else{active=false;ended=true;paint(false);return}
  active=!read();paint();if(active)talk()
 };
-try{syn.speak(u)}catch{fail()}
+if(selected===neural){
+ const ahead=segments[part+1]||((lines()[i+1]&&!lines()[i+1][1])?pieces(lines()[i+1][0])[0]:null);
+ playModel(segments[part],id,end,ahead)
+}else device(segments[part],id,end)
 }
 function go(a,b,run=false,scroll=true){
-stop();if(a!==e){e=a;render()}i=b;part=0;ended=false;active=Boolean(run&&syn&&!read());paint(scroll);if(active)talk()
+stop();if(a!==e){e=a;render()}i=b;part=0;ended=false;active=Boolean(run&&(syn||selected===neural)&&!read());paint(scroll);if(active){unlock();talk()}
 }
 $('play').onclick=()=>{
- if(read()){paint();return}
+ if(demo)stop();if(read()){paint();return}
  if(active){stop();paint(false);return}
  if(ended){go(e,0,true);return}
- active=!!syn;paint();if(active)talk()
+ stop();unlock();active=!!syn||selected===neural;paint();if(active)talk()
 };
 $('next').onclick=()=>i+1<lines().length?go(e,i+1,active):go(e+1,0,active);
 $('prev').onclick=()=>i?go(e,i-1,active):go(e-1,book[e-1].lines.length-1,active);
 $('cont').onclick=()=>go(...resumeAt(),true);
 $('ep').onchange=()=>go(+$('ep').value,0,active,active||+$('ep').value===6);
 $('pos').onchange=()=>go(e,+$('pos').value,active);
-$('speed').onchange=$('voice').onchange=()=>{selected=$('voice').value;go(e,i,active,false)};
+$('speed').onchange=$('voice').onchange=()=>{let before=selected;selected=$('voice').value;go(e,i,active&&(before===neural||selected!==neural),false)};
 $('auto').onchange=save;
 window.addEventListener('pagehide',()=>{stop();save()});
 window.addEventListener('pageshow',()=>paint(false));
