@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100e14"><title>Eclipse – Blood Legacy | Luca Congiu</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100e14;color:#f7ede3;font:16px system-ui,sans-serif;color-scheme:dark;--gold:#ffbd8e;--line:#39303a}
+header{text-align:center;background:radial-gradient(ellipse at 50% 40%,#8c372733,transparent 66%);padding:36px 0 22px}
+.ring{height:96px;width:96px;border-radius:100%;margin:auto auto 25px;background:radial-gradient(circle at 35% 40%,#100e14 54%,#341619 78%,#fe8654);box-shadow:2px 2px 1px 1px #ffd4a2,4px 5px 14px #ff632c,10px 9px 60px #d53e13a6,0 0 40px #943426;transform:rotate(-12deg)}
+small,b{color:var(--gold);letter-spacing:.18em;font:600 .72rem system-ui;letter-spacing:.18em;text-transform:uppercase}
+h1,h2{font-weight:400;font-family:Georgia,serif;margin:.45rem 0}h1{font-size:clamp(40px,9vw,64px);letter-spacing:.18em;padding-left:.18em}h2{font-size:1.9rem}
+.sub,#count,summary{color:#c6b7b4;font-size:.9rem}
+main,.panel{max-width:690px;margin:auto;padding:0 18px}main{padding-bottom:calc(310px + env(safe-area-inset-bottom))}
+button,select,summary,input{cursor:pointer;touch-action:manipulation}
+button,select{background:#241e28;font:inherit;color:inherit;border:1px solid var(--line);border-radius:13px;padding:12px;min-height:46px}
+select{width:100%;text-overflow:ellipsis}details{margin:14px 0 25px}summary{padding:8px 0}label{display:block;margin:8px 0}
+article{margin-top:24px}article button{font:1.24rem/1.65 Georgia,serif;display:block;width:100%;text-align:left;background:transparent;border:0;border-left:3px solid transparent;border-radius:0;color:#c7bdbc;margin:4px 0;scroll-margin-top:25px}
+article button[aria-current]{background:#2e2022;border-color:var(--gold);color:white}article button.read{color:#ffceac}
+footer{position:fixed;bottom:0;background:#19161dfc;left:0;width:100%;border-top:1px solid #493841;padding:13px 0 calc(14px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px #100e1499}
+.row{display:flex;align-items:center;justify-content:space-between;gap:7px}
+input{width:100%;accent-color:var(--gold);margin:7px 0 10px;height:22px}
+#play,#cont{background:var(--gold);color:#251716;font-weight:650;flex:1;padding:10px 6px}
+#msg{font-size:.91rem;color:#ffd5b5;max-height:16vh;overflow:auto}#msg:not(:empty){margin-bottom:9px}
+#count{white-space:nowrap}
+#now{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.92rem}
+#cont{width:100%;margin-top:10px}
+#speed{width:82px;padding:8px}button:disabled{opacity:.4}button:hover{border-color:#fca}button:focus-visible{outline:2px solid var(--gold)}
+@media(max-width:420px){.panel{padding:0 10px}.row{gap:5px}.row button{padding:9px}#speed{width:72px}article button{font-size:1.13rem}}
+</style>
+<header><div class="ring"></div><small>Blood Legacy</small><h1>ECLIPSE</h1><div class="sub">Luca Congiu &nbsp; · &nbsp; Deutsche Ausgabe</div></header>
+<main>
+<select id="ep" aria-label="Folge wählen"></select>
+<details><summary>Stimme und Wiedergabe</summary>
+<label for="voice">Deutsche Gerätestimme</label><select id="voice"></select>
+<label><input id="auto" type="checkbox" style="width:auto;height:auto" checked> Nächste Folge automatisch starten</label>
+<p class="sub">Tippe zum Springen auf einen Absatz. Beim Pausieren merkt sich dieser Browser den Absatz. In den Folgen 6 bis 8 gibt es fünf Lesestellen. Dort hält die Stimme an. Je nach Gerät kann die Wiedergabe beim Sperren des Bildschirms stoppen.</p>
+</details>
+<b id="num"></b><h2 id="title"></h2><article id="pages"></article>
+</main>
+<footer><div class="panel">
+<div id="msg" role="status"></div>
+<div class="row"><span id="now"></span><span id="count"></span></div>
+<input id="pos" type="range" min="0" value="0" aria-label="Absatz wählen">
+<div class="row">
+<button id="prev" aria-label="Voriger Absatz">←</button>
+<button id="play">▶ Vorlesen</button>
+<button id="next" aria-label="Nächster Absatz">→</button>
+<select id="speed" aria-label="Tempo"><option value=".8">0,8×</option><option value=".9">0,9×</option><option value="1" selected>1×</option><option value="1.1">1,1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select>
+</div><button id="cont" hidden>Weiter</button>
+</div></footer>
+<script src="book.js"></script>
+<script>
+const $=id=>document.getElementById(id),syn=window.speechSynthesis,key='eclipse-de-1';
+let pref={};try{pref=JSON.parse(localStorage.getItem(key))||{}}catch{}
+let e=book[pref.e]?pref.e:0,i=book[e].lines[pref.i]?pref.i:0,active=false,token=0,voices=[],utter,part=0,selected=pref.voice||'',ended=false;
+const lines=()=>book[e].lines,read=()=>lines()[i][1],pad=n=>String(n).padStart(2,'0');
+book.forEach((v,j)=>$('ep').add(new Option(pad(j+1)+'   ·   '+v.name,j)));
+$('speed').value=pref.speed||'1';$('auto').checked=pref.auto!==false;
+function save(){try{localStorage.setItem(key,JSON.stringify({e,i,voice:selected,speed:$('speed').value,auto:$('auto').checked}))}catch{}}
+function loadVoices(){
+voices=syn?syn.getVoices().filter(v=>/^de([-_]|$)/i.test(v.lang)):[];
+$('voice').replaceChildren(new Option('Automatisch · Deutsch',''));
+voices.forEach(v=>$('voice').add(new Option(v.name+' · '+v.lang,v.voiceURI)));
+if(voices.some(v=>v.voiceURI===selected))$('voice').value=selected;
+}
+loadVoices();if(syn)syn.onvoiceschanged=loadVoices;
+function stop(){token++;active=false;if(syn)syn.cancel()}
+function render(){
+$('ep').value=e;$('title').textContent=book[e].name;$('num').textContent='Folge '+pad(e+1)+' / 10';$('pos').max=lines().length-1;
+$('pages').replaceChildren(...lines().map(([s,r],j)=>{let p=document.createElement('button');p.textContent=s;if(r)p.className='read';p.onclick=()=>go(e,j,active);return p}))
+}
+function paint(scroll=true){
+let nodes=$('pages').children;
+$('pages').querySelector('[aria-current]')?.removeAttribute('aria-current');
+let n=nodes[i];n.setAttribute('aria-current','true');
+$('pos').value=i;$('count').textContent=(i+1)+' / '+lines().length;
+$('now').textContent=pad(e+1)+' · '+book[e].name;
+$('prev').disabled=!e&&!i;$('next').disabled=e===9&&i===lines().length-1;
+$('play').textContent=read()?'Zum Text':active?'Ⅱ Pause':ended?'↻ Von vorn':i||part?'▶ Weiter':'▶ Vorlesen';
+$('cont').hidden=!read();
+$('msg').textContent=read()?'Lesepause · Lies die orange markierten Absätze. Danach unten fortfahren.':!syn?'Dieser Browser unterstützt nur Lesen.':ended?'Folge beendet.':'';
+if(read())$('cont').textContent=resumeAt()[0]!==e?'Weiter zu Folge '+(e+2):'Nach dem Text weiterhören';
+if(scroll){const top=n.getBoundingClientRect().top;window.scrollBy(0,top-Math.max(18,(innerHeight-document.querySelector('footer').offsetHeight-n.offsetHeight)*.28))}
+save()
+}
+function resumeAt(){let j=i;while(lines()[j]?.[1])j++;return j===lines().length?[e+1,0]:[e,j]}
+function fail(){stop();paint(false);$('msg').textContent='Vorlesen konnte nicht starten. Wähle oben eine deutsche Stimme und tippe erneut auf Play.'}
+function talk(){
+if(!syn||read())return;
+let id=token,segments=lines()[i][0].match(/.{1,155}(?:\s+|$)|\S+/gu);
+if(part>=segments.length)part=0;
+const u=new SpeechSynthesisUtterance(segments[part]);utter=u;
+let v=voices.find(v=>v.voiceURI===selected);if(v)u.voice=v;
+u.lang=v?.lang||'de-DE';u.rate=Number($('speed').value);
+u.onerror=()=>{if(id===token)fail()};
+u.onend=()=>{
+ if(id!==token||!active)return;
+ if(++part<segments.length){talk();return}
+ part=0;
+ if(i+1<lines().length)i++;
+ else if(e<9&&$('auto').checked){e++;i=0;render()}
+ else{active=false;ended=true;paint(false);return}
+ active=!read();paint();if(active)talk()
+};
+try{syn.speak(u)}catch{fail()}
+}
+function go(a,b,run=false,scroll=true){
+stop();if(a!==e){e=a;render()}i=b;part=0;ended=false;active=Boolean(run&&syn&&!read());paint(scroll);if(active)talk()
+}
+$('play').onclick=()=>{
+ if(read()){paint();return}
+ if(active){stop();paint(false);return}
+ if(ended){go(e,0,true);return}
+ active=!!syn;paint();if(active)talk()
+};
+$('next').onclick=()=>i+1<lines().length?go(e,i+1,active):go(e+1,0,active);
+$('prev').onclick=()=>i?go(e,i-1,active):go(e-1,book[e-1].lines.length-1,active);
+$('cont').onclick=()=>go(...resumeAt(),true);
+$('ep').onchange=()=>go(+$('ep').value,0,active,active||+$('ep').value===6);
+$('pos').onchange=()=>go(e,+$('pos').value,active);
+$('speed').onchange=$('voice').onchange=()=>{selected=$('voice').value;go(e,i,active,false)};
+$('auto').onchange=save;
+window.addEventListener('pagehide',()=>{stop();save()});
+window.addEventListener('pageshow',()=>paint(false));
+render();paint(false);
+</script></html>
