@@ -28,7 +28,7 @@ input{width:100%;accent-color:var(--gold);margin:7px 0 10px;height:22px}
 <header><div class="ring"></div><small>Blood Legacy</small><h1>ECLIPSE</h1><div class="sub">Luca Congiu &nbsp; · &nbsp; Deutsche Ausgabe</div></header>
 <main>
 <select id="ep" aria-label="Folge wählen"></select>
-<div style="margin:15px 0 8px"><button id="try" style="width:100%;color:var(--gold)">▷ Thorsten · KI-Stimme testen</button><p class="sub" style="margin:8px 0">Aktiviert den deutschen Erzähler. Erster Download rund 100 MB, am besten im WLAN. Die Stimme läuft auf deinem Gerät.</p></div>
+<div style="margin:15px 0 8px"><button id="try" style="width:100%;color:var(--gold)">▷ Thorsten · KI-Stimme testen</button><p class="sub" style="margin:8px 0">Zuerst lädt die Stimme (ca. 60 MB), dann startet die Sprachverarbeitung. Am besten im WLAN testen.</p></div>
 <details><summary>Stimme und Wiedergabe</summary>
 <label for="voice">Erzähler</label><div class="row"><select id="voice" style="min-width:0"></select><button id="preview">Hörprobe</button></div>
 <label><input id="auto" type="checkbox" style="width:auto;height:auto" checked> Nächste Folge automatisch starten</label>
@@ -38,6 +38,9 @@ input{width:100%;accent-color:var(--gold);margin:7px 0 10px;height:22px}
 </main>
 <footer><div class="panel">
 <div id="msg" role="status"></div>
+<audio hidden controls playsinline preload="auto" style="width:100%;height:38px" id="sound"></audio>
+<button hidden id="startSound" style="width:100%;background:var(--gold);color:#15111b">▶ Ton starten</button>
+<button hidden id="fallback" style="width:100%">Gerätestimme verwenden</button>
 <div class="row"><span id="now"></span><span id="count"></span></div>
 <input id="pos" type="range" min="0" value="0" aria-label="Absatz wählen">
 <div class="row">
@@ -47,7 +50,7 @@ input{width:100%;accent-color:var(--gold);margin:7px 0 10px;height:22px}
 <select id="speed" aria-label="Tempo"><option value=".8">0,8×</option><option value=".9">0,9×</option><option value="1" selected>1×</option><option value="1.1">1,1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select>
 </div><button id="cont" hidden>Weiter</button>
 </div></footer>
-<script type="importmap">{"imports":{"onnxruntime-web":"./runtime.js"}}</script>
+<script type="importmap">{"imports":{"onnxruntime-web":"./mobile.js"}}</script>
 <script src="book.js"></script>
 <script>
 const $=id=>document.getElementById(id),syn=window.speechSynthesis,key='eclipse-de-1';
@@ -58,7 +61,7 @@ book.forEach((v,j)=>$('ep').add(new Option(pad(j+1)+'   ·   '+v.name,j)));
 $('speed').value=pref.speed||'1';$('auto').checked=pref.auto!==false;
 function save(){try{localStorage.setItem(key,JSON.stringify({e,i,voice:selected,speed:$('speed').value,auto:$('auto').checked}))}catch{}}
 const neural='piper:thorsten',sampleText='Elias blieb stehen. Einen Augenblick lang war es vollkommen still. Dann hörte er es wieder. Zwei leise Schläge, direkt hinter der Tür.';
-let ctx,source,engine,pending=Promise.resolve(),demo=false;
+let engine,pending=Promise.resolve(),demo=false;
 const memo=new Map();
 function rank(v){
 const name=v.name+' '+v.voiceURI;
@@ -73,13 +76,29 @@ $('voice').value=selected===neural||voices.some(v=>v.voiceURI===selected)?select
 loadVoices();if(syn)syn.onvoiceschanged=loadVoices;
 function stop(){
 token++;active=false;demo=false;$('preview').textContent='Hörprobe';
-if(source){source.onended=null;try{source.stop()}catch{}source=null}
+detach();$('fallback').hidden=true;
 if(syn)syn.cancel()
 }
-function unlock(){
-if(selected!==neural)return;
-try{ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume().catch(()=>{})}catch{}
+const media=$('sound');
+let url='',stage='';
+function detach(){
+ media.onplaying=media.onended=media.onerror=media.onpause=null;
+ media.pause();media.removeAttribute('src');media.load();media.hidden=true;
+ if(url)URL.revokeObjectURL(url);url='';
+ $('startSound').hidden=true;
 }
+function unlock(){
+ if(selected!==neural)return;
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+}
+function status(s){stage=s}
+window.addEventListener('eclipse-init',()=>status('2/3 · Datei geladen. Stimme startet'));
+function renderProblem(message){
+ stop();paint(false);
+ $('msg').textContent=message;
+ $('fallback').hidden=false;
+}
+$('fallback').onclick=()=>{stop();selected='';$('voice').value='';save();paint(false);if(!read())$('play').onclick()};
 function pieces(text){
 const out=[];
 for(const m of text.match(/[^.!?…]+[.!?…]*[”»“"]*\s*|[.!?…]+\s*/gu)||[text]){
@@ -94,44 +113,73 @@ if(!window.ort)await new Promise((ok,no)=>{
 });
 const lib=await import('https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.3/dist/piper-tts-web.js');
 const session=await lib.TtsSession.create({voiceId:'de_DE-thorsten-medium',progress:p=>{
-if((demo||active)&&selected===neural&&p.loaded)$('msg').textContent='Thorsten lädt · '+Math.round(p.loaded/1048576)+' MB'
+if(p.loaded)status((p.total&&p.loaded>=p.total)||p.loaded>59.9*1048576?'2/3 · Stimme wird vorbereitet':'1/3 · Download '+Math.round(p.loaded/1048576)+' MB')
 }});
 return session
 }
 function buffer(text,id){
-if(!memo.has(text)){
- const task=pending.then(async()=>{
- if(id!==token)throw Error('Gestoppt');
- engine??=initModel();
- const model=await engine;
- if(id!==token)throw Error('Gestoppt');
- const blob=await model.predict(text);
- const audio=await ctx.decodeAudioData(await blob.arrayBuffer());
- if(!audio.duration||!audio.getChannelData(0).some(v=>Math.abs(v)>.001))throw Error('Stille');
- return audio
- });
- pending=task.catch(()=>{memo.delete(text)});
- memo.set(text,task);if(memo.size>5)memo.delete(memo.keys().next().value)
-}
-return memo.get(text)
+ if(!memo.has(text)){
+  const task=pending.then(async()=>{
+   if(id!==token)throw Error('Gestoppt');
+
+   if(!engine){status('1/3 · Sprachmodell wird geladen');engine=initModel()}
+   const model=await engine;
+   if(id!==token)throw Error('Gestoppt');
+   status('3/3 · Sprache wird erzeugt');
+   const blob=await model.predict(text);
+   if(!blob||blob.size<1000)throw Error('Leere Tonspur');
+   return blob.slice(0,blob.size,'audio/wav')
+  });
+  pending=task.catch(()=>memo.delete(text));
+  memo.set(text,task);if(memo.size>4)memo.delete(memo.keys().next().value)
+ }
+ return memo.get(text)
 }
 async function playModel(text,id,end,ahead){
-let timer;
-try{
- if(!ctx)throw Error('AudioContext');
- $('msg').textContent=engine?'Thorsten bereitet den Text vor …':'Thorsten lädt. Beim ersten Mal kann das etwas dauern.';
- const audio=await Promise.race([buffer(text,id),new Promise((_,no)=>timer=setTimeout(()=>no(Error('Zeitlimit')),120000))]);
- if(id!==token)return;
- if(ctx.state!=='running')throw Error('Audio pausiert');
- source=ctx.createBufferSource();source.buffer=audio;source.connect(ctx.destination);
- source.playbackRate.value=Math.pow(Number($('speed').value),.55);
- source.onended=()=>{if(id===token){source=null;end()}};
- source.start();
- $('msg').textContent='Thorsten · '+(demo?'Hörprobe':'Erzähler')+' · '+audio.duration.toFixed(1).replace('.',',')+' s';
- if(ahead)buffer(ahead,id).catch(()=>{});
-}catch(err){
- if(id!==token)return;stop();paint(false);$('msg').textContent='Thorsten konnte nicht starten ('+String(err.message||err).slice(0,86)+'). Wähle eine Gerätestimme oder lade die Seite neu.';
-}finally{clearTimeout(timer)}
+ let timer;
+ const started=Date.now();
+ const display=()=>{
+  if(token!==id)return;
+  const seconds=Math.round((Date.now()-started)/1000);
+  $('msg').textContent=(stage||'Thorsten startet')+' · '+seconds+' s';
+  if(seconds>=15)$('fallback').hidden=false
+ };
+ display();
+ const tick=setInterval(display,500);
+ try{
+  const blob=await Promise.race([buffer(text,id),new Promise((_,no)=>timer=setTimeout(()=>no(Error('Zeitlimit')),75000))]);
+  if(id!==token)return;
+  clearInterval(tick);
+  detach();
+  $('fallback').hidden=true;
+  media.hidden=false;media.muted=false;media.volume=1;
+  url=URL.createObjectURL(blob);
+  const valid=()=>id===token&&media.getAttribute('src')===url;
+  const prompt=()=>{
+   if(!valid())return;
+   $('startSound').hidden=false;
+   $('msg').textContent='Ton bereit. Tippe auf „Ton starten“.'
+  };
+  let prepped=false;
+  media.onplaying=()=>{
+   if(!valid())return;
+   $('startSound').hidden=true;
+   $('msg').textContent=demo?'Thorsten · Hörprobe läuft':'Thorsten · Liest vor';
+   if(!prepped&&ahead){prepped=true;buffer(ahead,id).catch(()=>{})}
+  };
+  media.onpause=()=>{if(valid()&&!media.ended)$('msg').textContent='Pausiert · Im Audioplayer fortsetzen'};
+  media.onended=()=>{if(valid()){detach();end()}};
+  media.onerror=()=>{if(valid())renderProblem('Die Tonspur konnte nicht abgespielt werden.')};
+  media.src=url;
+  media.playbackRate=Number($('speed').value);
+  $('startSound').hidden=false;
+  $('msg').textContent='Ton bereit';
+  $('startSound').onclick=()=>{if(valid()){unlock();media.play().catch(prompt)}};
+  $('startSound').onclick()
+ }catch(err){
+  if(id!==token)return;
+  renderProblem((stage||'Thorsten')+' · '+String(err.message||err).slice(0,64)+'. Bitte neu laden oder Gerätestimme wählen.')
+ }finally{clearTimeout(timer);clearInterval(tick)}
 }
 function device(text,id,end){
 if(!syn){fail();return}
@@ -145,7 +193,7 @@ try{syn.speak(u)}catch{fail()}
 function preview(){
 const was=demo;stop();paint(false);if(was)return;
 unlock();demo=true;$('preview').textContent='Stopp';const id=token;
-const finish=()=>{if(id!==token)return;demo=false;$('preview').textContent='Hörprobe';paint(false)};
+const finish=()=>{if(id!==token)return;demo=false;$('preview').textContent='Hörprobe';paint(false);if(selected===neural)$('msg').textContent='Hörprobe beendet. Mit Vorlesen geht es weiter.'};
 if(selected===neural)playModel(sampleText,id,finish);else device(sampleText,id,finish)
 }
 $('preview').onclick=preview;
