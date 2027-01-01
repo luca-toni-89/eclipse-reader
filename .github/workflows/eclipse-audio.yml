@@ -1,0 +1,40 @@
+name: Eclipse Audio
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/eclipse-audio.yml', '.github/eclipse_audio.py', '.github/audio-check.txt']
+  workflow_dispatch:
+    inputs:
+      request:
+        description: 'check, preview oder eine einzelne Folgennummer'
+        default: check
+        type: string
+      free_confirmed:
+        description: 'Azure F0 geprüft und private Vertonung freigegeben'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: eclipse-speech
+  cancel-in-progress: false
+jobs:
+  audio:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: AAC-Encoder prüfen
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Manuskript und Dienste prüfen
+        env:
+          B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APPLICATION_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          REQUEST: ${{ inputs.request || 'check' }}
+          FREE_CONFIRMED: ${{ inputs.free_confirmed || false }}
+        run: python3 -I .github/eclipse_audio.py
