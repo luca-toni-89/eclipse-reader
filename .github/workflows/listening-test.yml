@@ -1,0 +1,85 @@
+name: German CPU voice comparison
+on:
+  push:
+    paths: ['.github/workflows/listening-test.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    strategy:
+      fail-fast: false
+      matrix:
+        voice: [Juergen, Ryan, Erzähler]
+    env:
+      VOICE: ${{ matrix.voice }}
+      OMP_NUM_THREADS: 4
+      HF_HUB_DISABLE_XET: "1"
+      HF_HUB_DOWNLOAD_TIMEOUT: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: CPU dependencies
+        run: |
+          python -m pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          if [ "$VOICE" = Juergen ]; then
+            pip install -q pocket-tts
+          else
+            pip install -q qwen-tts
+          fi
+          pip install -q cryptography imageio-ffmpeg
+      - name: Render and seal
+        run: |
+          cat > pub.pem <<'KEY'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA8fQJBz5ZzZ1vJBliq+5t
+          xRsCeq1z3du+DcfoYMCPBUwuy4Xw3bhsnWX6V72pDFMpu7mFm+hkDUrphsNUYYGX
+          03jm5BU+TMldKbNwkf3zdQLNCaGGl/tGtoyWhArGhAMfcV6APrbP2Pk9jmCuKQ40
+          N1i/8PhqmnvMWQHtGgavStu2pKs0dPRsiUREXsJ4XwTjqpUeXb9PY0nlLviEeyx2
+          4QkeqdPnM6rDKkUvHj7Ijt9RaeqiL/5/PFl53OQMZB7p6KJSKao75TuVRNAoHwEI
+          Kk7HSS1Ra5yzB3jHhPPW0te/9i+Y9JsnXFAA9vBTdgSmRSDv4jwBKQCHKsBhUt+n
+          tV5E26scPBfJG3hL621HRYbuSL8DkdEjSIDrrEytB8bjxCYkWov4kYbQN6C72to/
+          KO65RwIIECYiTDZchG6jgWc5h5giYeV3seUNpq6f3Y7AZzZUVUvq/1khWexgRsSa
+          WFkrFjPgd17t2tIlNwBWXeIdo9hp6Q2dvbM9m8ukJssDAgMBAAE=
+          -----END PUBLIC KEY-----
+          KEY
+          python -u - <<'PY'
+          import json, pathlib, os, subprocess, time, torch, imageio_ffmpeg
+          from cryptography.hazmat.primitives import serialization,hashes
+          from cryptography.hazmat.primitives.asymmetric import padding
+          from cryptography.fernet import Fernet
+          v=os.environ['VOICE']
+          text='\n'.join(t for t,f in json.loads(pathlib.Path('book.js').read_text().strip()[11:-1])[0]['lines'][1:5] if not f)
+          start=time.time()
+          torch.set_num_threads(4)
+          torch.manual_seed(2376)
+          if v=='Juergen':
+              subprocess.run(['pocket-tts','generate','--language','german','--voice','juergen','--text',text,'--output-path','out.wav'],check=True)
+          else:
+              from qwen_tts import Qwen3TTSModel
+              import soundfile as sf
+              name='0.6B-CustomVoice' if v=='Ryan' else '1.7B-VoiceDesign'
+              model=Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-'+name,device_map='cpu',dtype=torch.float32,attn_implementation='sdpa')
+              print('Model loaded',time.time()-start)
+              args=dict(text=text,language='German',max_new_tokens=1100,non_streaming_mode=True)
+              if v=='Ryan':
+                  waves,sr=model.generate_custom_voice(**args,speaker='Ryan')
+              else:
+                  waves,sr=model.generate_voice_design(**args,instruct='A mature male German audiobook narrator, native standard German, rich low baritone, warm and intimate, clear consonants, measured pace. Quiet suspense and gentle dry humor. Natural pauses between thoughts.')
+              sf.write('out.wav',waves[0],sr)
+          print('Render time',time.time()-start)
+          subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-i','out.wav','-af','loudnorm=I=-18:TP=-2:LRA=10','-ar','44100','-ac','1','-c:a','aac','-b:a','112k','out.m4a'],check=True)
+          key=Fernet.generate_key()
+          pub=serialization.load_pem_public_key(pathlib.Path('pub.pem').read_bytes())
+          pathlib.Path('sealed.bin').write_bytes(pub.encrypt(key,padding.OAEP(mgf=padding.MGF1(hashes.SHA256()),algorithm=hashes.SHA256(),label=None))+Fernet(key).encrypt(pathlib.Path('out.m4a').read_bytes()))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-${{ matrix.voice }}
+          path: sealed.bin
+          retention-days: 1
