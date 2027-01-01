@@ -25,7 +25,7 @@ jobs:
           kid=os.environ['KEY_ID'].strip()
           secret=os.environ['APP_KEY'].strip()
           if not kid or not secret:
-              result('Wartet auf beide GitHub Secrets. Kein Kontakt zu B2.', 0 if os.environ['GITHUB_EVENT_NAME']=='push' and not kid and not secret else 1)
+              result('Wartet auf beide GitHub Secrets. Kein Kontakt zu B2.', 1)
           try:
               con=http.client.HTTPSConnection('api.backblazeb2.com',timeout=20)
               auth=base64.b64encode((kid+':'+secret).encode()).decode()
@@ -37,10 +37,14 @@ jobs:
               buckets=allowed.get('buckets') or []
               if len(buckets)!=1 or not buckets[0].get('id'):
                   result('Zugriff bitte auf genau einen Bucket begrenzen.',1)
+              if buckets[0].get('name')!='bloodlegacy-eclipse-audio':
+                  result('Der Bucketname stimmt nicht mit dem vorgesehenen Eclipse-Bucket überein.',1)
               if 'writeFiles' not in allowed['capabilities']:
                   result('Dem Schlüssel fehlt writeFiles.',1)
               if allowed.get('namePrefix') not in (None,'','eclipse/'):
                   result('Unerwartetes Präfix. Bitte eclipse/ verwenden.',1)
+              print('Leserecht bestätigt.' if 'readFiles' in allowed['capabilities'] else 'Kein Leserecht.')
+              print('Präfix bestätigt.' if allowed.get('namePrefix') else 'Ohne Präfixbegrenzung.')
               result('B2 bestätigt genau einen Bucket mit Schreibrecht. Keine Dateien gelesen oder verändert.',0)
           except Exception:
               result('Verbindung oder Antwort konnte nicht geprüft werden.',1)
