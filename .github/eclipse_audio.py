@@ -50,6 +50,7 @@ def authorize():
     info = call('list_buckets', accountId=data['accountId'])['buckets']
     require(len(info)==1 and info[0]['bucketType']=='allPrivate', 'Private bucket required')
     print('B2 private bucket verified')
+    call.download=api['downloadUrl']
     return call
 
 
