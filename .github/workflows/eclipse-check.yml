@@ -1,0 +1,40 @@
+name: Eclipse Manuskriptprüfung
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['book.js', '.github/workflows/eclipse-check.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Folgen und Lesepausen prüfen
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, os
+          raw = pathlib.Path("book.js").read_text(encoding="utf-8").strip()
+          assert raw.startswith("const book=")
+          book = json.loads(raw.removeprefix("const book=").removesuffix(";"))
+          assert isinstance(book, list) and book
+          stats = []
+          for i, ep in enumerate(book, 1):
+              assert ep["name"].strip() and ep["lines"], i
+              gaps = 0
+              last = 0
+              for line, flag in ep["lines"]:
+                  assert isinstance(line, str) and line.strip() and flag in (0, 1), i
+                  gaps += int(flag and not last)
+                  last = flag
+              stats.append((i, len(ep["lines"]), gaps))
+              print(i, len(ep["lines"]), gaps)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              print("Folge | Absätze | Lesepausen\n---|---|---", file=out)
+              for row in stats:
+                  print(*row, sep=" | ", file=out)
+          PY
