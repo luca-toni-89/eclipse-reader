@@ -1,258 +1,76 @@
-<!doctype html>
-<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#100e14"><title>Eclipse – Blood Legacy | Luca Congiu</title>
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a0b10"><meta name="referrer" content="no-referrer"><title>Blood Legacy · Eclipse — Luca Congiu</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#100e14;color:#f7ede3;font:16px system-ui,sans-serif;color-scheme:dark;--gold:#ffbd8e;--line:#39303a}
-header{text-align:center;background:radial-gradient(ellipse at 50% 40%,#8c372733,transparent 66%);padding:36px 0 22px}
-.ring{height:96px;width:96px;border-radius:100%;margin:auto auto 25px;background:radial-gradient(circle at 35% 40%,#100e14 54%,#341619 78%,#fe8654);box-shadow:2px 2px 1px 1px #ffd4a2,4px 5px 14px #ff632c,10px 9px 60px #d53e13a6,0 0 40px #943426;transform:rotate(-12deg)}
-small,b{color:var(--gold);letter-spacing:.18em;font:600 .72rem system-ui;letter-spacing:.18em;text-transform:uppercase}
-h1,h2{font-weight:400;font-family:Georgia,serif;margin:.45rem 0}h1{font-size:clamp(40px,9vw,64px);letter-spacing:.18em;padding-left:.18em}h2{font-size:1.9rem}
-.sub,#count,summary{color:#c6b7b4;font-size:.9rem}
-main,.panel{max-width:690px;margin:auto;padding:0 18px}main{padding-bottom:calc(310px + env(safe-area-inset-bottom))}
-button,select,summary,input{cursor:pointer;touch-action:manipulation}
-button,select{background:#241e28;font:inherit;color:inherit;border:1px solid var(--line);border-radius:13px;padding:12px;min-height:46px}
-select{width:100%;text-overflow:ellipsis}details{margin:14px 0 25px}summary{padding:8px 0}label{display:block;margin:8px 0}
-article{margin-top:24px}article button{font:1.24rem/1.65 Georgia,serif;display:block;width:100%;text-align:left;background:transparent;border:0;border-left:3px solid transparent;border-radius:0;color:#c7bdbc;margin:4px 0;scroll-margin-top:25px}
-article button[aria-current]{background:#2e2022;border-color:var(--gold);color:white}article button.read{color:#ffceac}
-footer{position:fixed;bottom:0;background:#19161dfc;left:0;width:100%;border-top:1px solid #493841;padding:13px 0 calc(14px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px #100e1499}
-.row{display:flex;align-items:center;justify-content:space-between;gap:7px}
-input{width:100%;accent-color:var(--gold);margin:7px 0 10px;height:22px}
-#play,#cont{background:var(--gold);color:#251716;font-weight:650;flex:1;padding:10px 6px}
-#msg{font-size:.91rem;color:#ffd5b5;max-height:16vh;overflow:auto}#msg:not(:empty){margin-bottom:9px}
-#count{white-space:nowrap}
-#now{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.92rem}
-#cont{width:100%;margin-top:10px}
-#speed{width:82px;padding:8px}button:disabled{opacity:.4}button:hover{border-color:#fca}button:focus-visible{outline:2px solid var(--gold)}
-@media(max-width:420px){.panel{padding:0 10px}.row{gap:5px}.row button{padding:9px}#speed{width:72px}article button{font-size:1.13rem}}
+*{box-sizing:border-box}body{margin:0;background:#0a0b10;color:#fff6ed;font:16px system-ui,sans-serif;--accent:#ff8266;--soft:#b8b6bf;--line:#ffffff20;color-scheme:dark}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 40% 20%,#531e234f,transparent 65%)}
+main{max-width:1030px;margin:auto;padding:0 5vw 45px}header,nav,.row,.controls,.time,.meta,summary{display:flex;align-items:center;justify-content:space-between}
+header{height:74px;border-bottom:1px solid var(--line)}header strong{letter-spacing:.2em;font-size:12px}header strong:before{content:"";display:inline-block;width:17px;height:17px;vertical-align:-5px;margin-right:12px;border-radius:50%;box-shadow:3px 1px 0 var(--accent),5px 1px 12px #ff6c4160;transform:rotate(27deg)}
+button,summary,select{font:inherit;cursor:pointer;color:inherit;background:none;border:none;padding:0;touch-action:manipulation}button{min-height:44px;min-width:44px}button:active{transform:scale(.96)}button:hover,summary:hover{color:var(--accent)}svg{vertical-align:middle}
+header button,.meta,.time,footer{font-size:13px;color:var(--soft)}header button svg{margin-right:7px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:center;margin:44px 0}
+figure{position:relative;margin:0;isolation:isolate;aspect-ratio:1;overflow:hidden;box-shadow:0 17px 40px #0007;border-radius:15px;background:#451819}
+canvas{width:100%;height:100%;position:absolute;inset:0;z-index:-1}
+figcaption{text-align:center;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:6%;background:linear-gradient(transparent 63%,#070812b3 88%,#06070d)}
+figcaption b{font:normal clamp(34px,5vw,59px) Georgia,serif;letter-spacing:.13em;text-indent:.13em;text-shadow:0 2px 14px black}figcaption span,small{font-size:11px;font-weight:650;letter-spacing:.19em;text-transform:uppercase;color:var(--accent)}figcaption span{color:#ffcfac;letter-spacing:.45em;text-indent:.45em}
+h1,h2{font:normal 36px/1.12 Georgia,serif;letter-spacing:-.025em;margin:13px 0}h2{font-size:27px}.by{color:var(--soft);font-size:15px}
+.time{font-variant-numeric:tabular-nums;margin-top:-4px}input{display:block;margin:19px 0 0;width:100%;height:34px;accent-color:var(--accent);cursor:pointer;background:none;appearance:none}
+input::-webkit-slider-runnable-track{height:4px;background:linear-gradient(to right,var(--accent) var(--pct,0%),#47424b var(--pct,0%));border-radius:6px}
+input::-webkit-slider-thumb{appearance:none;background:var(--accent);width:15px;height:15px;margin-top:-5px;border-radius:50%}
+input::-moz-range-track{height:4px;background:#47424b}
+.controls{margin:12px 0 20px}.controls button{position:relative;font-weight:600}.controls b{position:absolute;font-size:11px;inset:16px 0 auto}#play{width:74px;height:74px;border-radius:50%;background:linear-gradient(145deg,#ffab7d,#ff6550);color:#1a1010;box-shadow:0 6px 28px #f454372e;display:grid;place-items:center}
+.meta button{color:var(--accent)}.meta{border-top:1px solid var(--line);padding-top:6px}#message{color:#ffc19f;font-size:14px}#message:empty{display:none}
+details{border-bottom:1px solid var(--line)}summary{list-style:none;min-height:64px;gap:15px;font-weight:500;font-size:15px}summary::-webkit-details-marker{display:none}summary span{flex:1}summary i{font-style:normal;color:var(--accent);font-variant-numeric:tabular-nums;font-size:13px}summary:after{content:'+';color:var(--soft);font-size:22px;font-weight:300}details[open] summary:after{content:'−'}
+article{max-width:660px;margin:auto;color:#eee3db;font:20px/1.65 Georgia,serif;padding:4px 0 24px}article p{margin:0 0 1em}
+#library{scroll-margin:12px;border-top:1px solid var(--line);padding-top:18px}.row button{color:var(--soft)}footer{margin-top:26px}#mini{position:sticky;bottom:10px;width:100%;border-radius:18px;background:#292028;box-shadow:0 4px 20px #000a;z-index:3;padding:0 12px;color:#ffb18d;font-size:14px}#mini[hidden]{display:none}
+@media(max-width:760px){main{max-width:510px}header{height:58px}.hero{display:block;margin:20px 0 14px}figure{width:min(82vw,37svh,350px);margin:0 auto 22px}figcaption b{font-size:min(10.5vw,4.8svh,44px)}figcaption span{font-size:9px}h1{font-size:clamp(24px,6.65vw,32px);margin:7px 0}.by{font-size:14px}input{margin-top:8px}.controls{margin:8px 0 14px}#play{height:66px;width:66px}h2{font-size:24px}#library{padding-top:8px}}
 </style>
-<header><div class="ring"></div><small>Blood Legacy</small><h1>ECLIPSE</h1><div class="sub">Luca Congiu &nbsp; · &nbsp; Deutsche Ausgabe</div></header>
-<main>
-<select id="ep" aria-label="Folge wählen"></select>
-<div style="margin:15px 0 8px"><button id="try" style="width:100%;color:var(--gold)">▷ Thorsten · KI-Stimme testen</button><p class="sub" style="margin:8px 0">Zuerst lädt die Stimme (ca. 60 MB), dann startet die Sprachverarbeitung. Am besten im WLAN testen.</p></div>
-<details><summary>Stimme und Wiedergabe</summary>
-<label for="voice">Erzähler</label><div class="row"><select id="voice" style="min-width:0"></select><button id="preview">Hörprobe</button></div>
-<label><input id="auto" type="checkbox" style="width:auto;height:auto" checked> Nächste Folge automatisch starten</label>
-<p class="sub">Tippe zum Springen auf einen Absatz. Beim Pausieren merkt sich dieser Browser den Absatz. In den Folgen 6 bis 8 gibt es fünf Lesestellen. Dort hält die Stimme an. Je nach Gerät kann die Wiedergabe beim Sperren des Bildschirms stoppen.</p>
-</details>
-<b id="num"></b><h2 id="title"></h2><article id="pages"></article>
-</main>
-<footer><div class="panel">
-<div id="msg" role="status"></div>
-<audio hidden controls playsinline preload="auto" style="width:100%;height:38px" id="sound"></audio>
-<button hidden id="startSound" style="width:100%;background:var(--gold);color:#15111b">▶ Ton starten</button>
-<button hidden id="fallback" style="width:100%">Gerätestimme verwenden</button>
-<div class="row"><span id="now"></span><span id="count"></span></div>
-<input id="pos" type="range" min="0" value="0" aria-label="Absatz wählen">
-<div class="row">
-<button id="prev" aria-label="Voriger Absatz">←</button>
-<button id="play">▶ Vorlesen</button>
-<button id="next" aria-label="Nächster Absatz">→</button>
-<select id="speed" aria-label="Tempo"><option value=".8">0,8×</option><option value=".9">0,9×</option><option value="1" selected>1×</option><option value="1.1">1,1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select>
-</div><button id="cont" hidden>Weiter</button>
-</div></footer>
-<script type="importmap">{"imports":{"onnxruntime-web":"./mobile.js"}}</script>
-<script src="book.js"></script>
-<script>
-const $=id=>document.getElementById(id),syn=window.speechSynthesis,key='eclipse-de-1';
-let pref={};try{pref=JSON.parse(localStorage.getItem(key))||{}}catch{}
-let e=book[pref.e]?pref.e:0,i=book[e].lines[pref.i]?pref.i:0,active=false,token=0,voices=[],utter,part=0,selected=pref.voice||'',ended=false;
-const lines=()=>book[e].lines,read=()=>lines()[i][1],pad=n=>String(n).padStart(2,'0');
-book.forEach((v,j)=>$('ep').add(new Option(pad(j+1)+'   ·   '+v.name,j)));
-$('speed').value=pref.speed||'1';$('auto').checked=pref.auto!==false;
-function save(){try{localStorage.setItem(key,JSON.stringify({e,i,voice:selected,speed:$('speed').value,auto:$('auto').checked}))}catch{}}
-const neural='piper:thorsten',sampleText='Elias blieb stehen. Einen Augenblick lang war es vollkommen still. Dann hörte er es wieder. Zwei leise Schläge, direkt hinter der Tür.';
-let engine,pending=Promise.resolve(),demo=false;
-const memo=new Map();
-function rank(v){
-const name=v.name+' '+v.voiceURI;
-return (/premium|neural|natural/i.test(name)?50:/enhanced|erweitert|hochwertig/i.test(name)?35:0)+(/markus|yannick|stefan|viktor|conrad|daniel|martin/i.test(v.name)?14:0)+(/de.DE/i.test(v.lang)?3:0)-(/compact|espeak/i.test(name)?8:0)
-}
-function loadVoices(){
-voices=syn?syn.getVoices().filter(v=>/^de([-_]|$)/i.test(v.lang)).sort((a,b)=>rank(b)-rank(a)):[];
-$('voice').replaceChildren(new Option('Automatisch · '+(voices[0]?.name||'Deutsch'),''),new Option('Thorsten · KI-Erzähler',neural));
-voices.forEach(v=>$('voice').add(new Option(v.name+' · '+v.lang,v.voiceURI)));
-$('voice').value=selected===neural||voices.some(v=>v.voiceURI===selected)?selected:'';
-}
-loadVoices();if(syn)syn.onvoiceschanged=loadVoices;
-function stop(){
-token++;active=false;demo=false;$('preview').textContent='Hörprobe';
-detach();$('fallback').hidden=true;
-if(syn)syn.cancel()
-}
-const media=$('sound');
-let url='',stage='';
-function detach(){
- media.onplaying=media.onended=media.onerror=media.onpause=null;
- media.pause();media.removeAttribute('src');media.load();media.hidden=true;
- if(url)URL.revokeObjectURL(url);url='';
- $('startSound').hidden=true;
-}
-function unlock(){
- if(selected!==neural)return;
- try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
-}
-function status(s){stage=s}
-window.addEventListener('eclipse-init',()=>status('2/3 · Datei geladen. Stimme startet'));
-function renderProblem(message){
- stop();paint(false);
- $('msg').textContent=message;
- $('fallback').hidden=false;
-}
-$('fallback').onclick=()=>{stop();selected='';$('voice').value='';save();paint(false);if(!read())$('play').onclick()};
-function pieces(text){
-const out=[];
-for(const m of text.match(/[^.!?…]+[.!?…]*[”»“"]*\s*|[.!?…]+\s*/gu)||[text]){
- if(out.length&&out.at(-1).length+m.length<=185)out[out.length-1]+=m;
- else out.push(m)
-}
-return out.join('')===text?out:[text]
-}
-async function initModel(){
-if(!window.ort)await new Promise((ok,no)=>{
- const el=document.createElement('script');el.src='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/ort.min.js';el.onload=ok;el.onerror=()=>no(Error('Laufzeit'));document.head.append(el)
-});
-const lib=await import('https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.3/dist/piper-tts-web.js');
-const session=await lib.TtsSession.create({voiceId:'de_DE-thorsten-medium',progress:p=>{
-if(p.loaded)status((p.total&&p.loaded>=p.total)||p.loaded>59.9*1048576?'2/3 · Stimme wird vorbereitet':'1/3 · Download '+Math.round(p.loaded/1048576)+' MB')
-}});
-return session
-}
-function buffer(text,id){
- if(!memo.has(text)){
-  const task=pending.then(async()=>{
-   if(id!==token)throw Error('Gestoppt');
-
-   if(!engine){status('1/3 · Sprachmodell wird geladen');engine=initModel()}
-   const model=await engine;
-   if(id!==token)throw Error('Gestoppt');
-   status('3/3 · Sprache wird erzeugt');
-   const blob=await model.predict(text);
-   if(!blob||blob.size<1000)throw Error('Leere Tonspur');
-   return blob.slice(0,blob.size,'audio/wav')
-  });
-  pending=task.catch(()=>memo.delete(text));
-  memo.set(text,task);if(memo.size>4)memo.delete(memo.keys().next().value)
- }
- return memo.get(text)
-}
-async function playModel(text,id,end,ahead){
- let timer;
- const started=Date.now();
- const display=()=>{
-  if(token!==id)return;
-  const seconds=Math.round((Date.now()-started)/1000);
-  $('msg').textContent=(stage||'Thorsten startet')+' · '+seconds+' s';
-  if(seconds>=15)$('fallback').hidden=false
- };
- display();
- const tick=setInterval(display,500);
- try{
-  const blob=await Promise.race([buffer(text,id),new Promise((_,no)=>timer=setTimeout(()=>no(Error('Zeitlimit')),75000))]);
-  if(id!==token)return;
-  clearInterval(tick);
-  detach();
-  $('fallback').hidden=true;
-  media.hidden=false;media.muted=false;media.volume=1;
-  url=URL.createObjectURL(blob);
-  const valid=()=>id===token&&media.getAttribute('src')===url;
-  const prompt=()=>{
-   if(!valid())return;
-   $('startSound').hidden=false;
-   $('msg').textContent='Ton bereit. Tippe auf „Ton starten“.'
-  };
-  let prepped=false;
-  media.onplaying=()=>{
-   if(!valid())return;
-   $('startSound').hidden=true;
-   $('msg').textContent=demo?'Thorsten · Hörprobe läuft':'Thorsten · Liest vor';
-   if(!prepped&&ahead){prepped=true;buffer(ahead,id).catch(()=>{})}
-  };
-  media.onpause=()=>{if(valid()&&!media.ended)$('msg').textContent='Pausiert · Im Audioplayer fortsetzen'};
-  media.onended=()=>{if(valid()){detach();end()}};
-  media.onerror=()=>{if(valid())renderProblem('Die Tonspur konnte nicht abgespielt werden.')};
-  media.src=url;
-  media.playbackRate=Number($('speed').value);
-  $('startSound').hidden=false;
-  $('msg').textContent='Ton bereit';
-  $('startSound').onclick=()=>{if(valid()){unlock();media.play().catch(prompt)}};
-  $('startSound').onclick()
- }catch(err){
-  if(id!==token)return;
-  renderProblem((stage||'Thorsten')+' · '+String(err.message||err).slice(0,64)+'. Bitte neu laden oder Gerätestimme wählen.')
- }finally{clearTimeout(timer);clearInterval(tick)}
-}
-function device(text,id,end){
-if(!syn){fail();return}
-const u=new SpeechSynthesisUtterance(text);utter=u;
-const v=voices.find(v=>v.voiceURI===selected)||voices[0];if(v)u.voice=v;
-u.lang=v?.lang||'de-DE';u.rate=Number($('speed').value);
-u.onerror=()=>{if(id===token)fail()};
-u.onend=()=>{if(id===token)end()};
-try{syn.speak(u)}catch{fail()}
-}
-function preview(){
-const was=demo;stop();paint(false);if(was)return;
-unlock();demo=true;$('preview').textContent='Stopp';const id=token;
-const finish=()=>{if(id!==token)return;demo=false;$('preview').textContent='Hörprobe';paint(false);if(selected===neural)$('msg').textContent='Hörprobe beendet. Mit Vorlesen geht es weiter.'};
-if(selected===neural)playModel(sampleText,id,finish);else device(sampleText,id,finish)
-}
-$('preview').onclick=preview;
-$('try').onclick=()=>{selected=neural;$('voice').value=neural;save();stop();preview()};
-function render(){
-$('ep').value=e;$('title').textContent=book[e].name;$('num').textContent='Folge '+pad(e+1)+' / 10';$('pos').max=lines().length-1;
-$('pages').replaceChildren(...lines().map(([s,r],j)=>{let p=document.createElement('button');p.textContent=s;if(r)p.className='read';p.onclick=()=>go(e,j,active);return p}))
-}
-function paint(scroll=true){
-let nodes=$('pages').children;
-$('pages').querySelector('[aria-current]')?.removeAttribute('aria-current');
-let n=nodes[i];n.setAttribute('aria-current','true');
-$('pos').value=i;$('count').textContent=(i+1)+' / '+lines().length;
-$('now').textContent=pad(e+1)+' · '+book[e].name;
-$('prev').disabled=!e&&!i;$('next').disabled=e===9&&i===lines().length-1;
-$('play').textContent=read()?'Zum Text':active?'Ⅱ Pause':ended?'↻ Von vorn':i||part?'▶ Weiter':'▶ Vorlesen';
-$('cont').hidden=!read();
-$('msg').textContent=read()?'Lesepause · Lies die orange markierten Absätze. Danach unten fortfahren.':!syn&&selected!==neural?'Dieser Browser unterstützt nur Lesen.':ended?'Folge beendet.':'';
-if(read())$('cont').textContent=resumeAt()[0]!==e?'Weiter zu Folge '+(e+2):'Nach dem Text weiterhören';
-if(scroll){const top=n.getBoundingClientRect().top;window.scrollBy(0,top-Math.max(18,(innerHeight-document.querySelector('footer').offsetHeight-n.offsetHeight)*.28))}
-save()
-}
-function resumeAt(){let j=i;while(lines()[j]?.[1])j++;return j===lines().length?[e+1,0]:[e,j]}
-function fail(){stop();paint(false);$('msg').textContent='Vorlesen konnte nicht starten. Wähle oben eine deutsche Stimme und tippe erneut auf Play.'}
-function talk(){
-if(read()||!active)return;
-let id=token,segments=pieces(lines()[i][0]);
-if(part>=segments.length)part=0;
-const end=()=>{
- if(id!==token||!active)return;
- if(++part<segments.length){talk();return}
- part=0;
- if(i+1<lines().length)i++;
- else if(e<9&&$('auto').checked){e++;i=0;render()}
- else{active=false;ended=true;paint(false);return}
- active=!read();paint();if(active)talk()
-};
-if(selected===neural){
- const ahead=segments[part+1]||((lines()[i+1]&&!lines()[i+1][1])?pieces(lines()[i+1][0])[0]:null);
- playModel(segments[part],id,end,ahead)
-}else device(segments[part],id,end)
-}
-function go(a,b,run=false,scroll=true){
-stop();if(a!==e){e=a;render()}i=b;part=0;ended=false;active=Boolean(run&&(syn||selected===neural)&&!read());paint(scroll);if(active){unlock();talk()}
-}
-$('play').onclick=()=>{
- if(demo)stop();if(read()){paint();return}
- if(active){stop();paint(false);return}
- if(ended){go(e,0,true);return}
- stop();unlock();active=!!syn||selected===neural;paint();if(active)talk()
-};
-$('next').onclick=()=>i+1<lines().length?go(e,i+1,active):go(e+1,0,active);
-$('prev').onclick=()=>i?go(e,i-1,active):go(e-1,book[e-1].lines.length-1,active);
-$('cont').onclick=()=>go(...resumeAt(),true);
-$('ep').onchange=()=>go(+$('ep').value,0,active,active||+$('ep').value===6);
-$('pos').onchange=()=>go(e,+$('pos').value,active);
-$('speed').onchange=$('voice').onchange=()=>{let before=selected;selected=$('voice').value;go(e,i,active&&(before===neural||selected!==neural),false)};
-$('auto').onchange=save;
-window.addEventListener('pagehide',()=>{stop();save()});
-window.addEventListener('pageshow',()=>paint(false));
-render();paint(false);
+<main><header><strong>BLOOD LEGACY</strong><button id="read"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>Mitlesen</button></header>
+<section class="hero"><figure><canvas width="900" height="900"></canvas><figcaption><span>Blood Legacy</span><b>ECLIPSE</b></figcaption></figure>
+<div><small>Hörprobe  ·  Folge 01</small><h1>Der zweite Sonnenaufgang</h1><div class="by">Luca Congiu &nbsp;·&nbsp; KI-Stimme Florian</div>
+<audio id="audio" preload="metadata" playsinline></audio>
+<input id="seek" aria-label="Wiedergabeposition" type="range" min="0" max="52.6" step=".01" value="0"><div class="time"><span id="elapsed">0:00</span><span id="duration">0:53</span></div>
+<div class="controls"><button id="speed" aria-label="Geschwindigkeit ändern">1×</button><button id="back" aria-label="10 Sekunden zurück"></button><button id="play" aria-label="Abspielen"></button><button id="forward" aria-label="10 Sekunden vor"></button><button id="repeat" aria-label="Hörprobe wiederholen" aria-pressed="false"></button></div>
+<div id="message" role="status"></div><div class="meta"><span>Deutsch · M4A</span><button id="reset">Von Anfang an ↺</button></div></div></section>
+<section id="library"><div class="row"><h2>Zum Lesen</h2><button id="size" aria-label="Schriftgrösse ändern">Aᴀ</button></div><div id="chapters"></div></section><footer>© Luca Congiu · Blood Legacy – Eclipse</footer>
+<nav id="mini" hidden><button id="topBtn">↑ Zur Hörprobe</button><button id="toggle">Pause</button></nav></main>
+<script src="book.js"></script><script>
+const $=s=>document.getElementById(s), canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+let seed=2376;function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
+function disk(x,y,r,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+function glow(x,y,r,colors){let g=ctx.createRadialGradient(x,y,0,x,y,r);colors.forEach(([i,c])=>g.addColorStop(i,c));disk(x,y,r,g)}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+rect(0,0,900,900,'#0a0a17');glow(448,400,655,[[0,'#fff6b3'],[.22,'#ff9e57'],[.42,'#b7352b'],[.75,'#321428'],[1,'#070912']]);
+for(let i=0;i<1700;i++)disk(900*rnd(),530*rnd(),rnd()*1.6,'#ffdfa775')
+glow(447,305,320,[[0,'#fffadc'],[.516,'#fff9bb'],[.53,'#ffb259'],[.6,'#ff5424aa'],[1,'#ff351100']]);disk(450,299,164,'#120d19');glow(398,463,140,[[0,'#fffde2'],[.09,'#ffdb91'],[.35,'#ff632765'],[1,'#ff632700']])
+for(let i=0;i<170;i++){let x=rnd()*1000-50,y=360+rnd()*180;ctx.save();ctx.translate(x,y);ctx.scale(8,.5);glow(0,0,rnd()*35,[[0,'#ffbd7225'],[1,'#ffa65500']]);ctx.restore()}
+for(let k=0;k<4;k++){for(let x=-5;x<900;){let w=8+rnd()*(18+k*14),y=509+k*65-rnd()*(42+Math.abs(x-450)*.72),color=['#a83736','#642138','#32182a','#131122'][k];rect(x,y,w,900,color);rect(x+w*.25,y-12,w*.45,16,color);rect(x+w*.48,y-rnd()*76,2,83,color);rect(x+(x<450?w-2:0),y,2,200,'#ff815699');for(let j=y+6;j<730;j+=10)for(let a=x+4;a<x+w-3;a+=7)if(rnd()<.26)rect(a,j,3,4,rnd()<.4?'#ffb37299':'#fc584d66');x+=w+rnd()*5}}
+for(let i=0;i<25000;i++)rect(rnd()*900,rnd()*900,1,1,'#ffffff20')
+ctx.fillStyle='#090912';ctx.fill(new Path2D('M0 721L300 679L334 662H562L600 680L900 723V900H0Z M431 657L437 601L422 605L430 556L421 582L416 577L427 533L441 526L440 510L459 510L459 526L474 532L483 580L477 586L467 555L488 608L462 600L471 661L459 664L449 608L441 662L424 662Z'));disk(449,507,13,'#090912')
+const a=$('audio'),seek=$('seek'),msg=$('message'),btn=$('play'),svg=path=>'<svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>';
+for(const n of ['back','forward'])$(n).innerHTML=svg('<path '+(n==='forward'?'transform="translate(32 0) scale(-1 1)"':'')+' d="M10 2L5 8L12 9 M6 8A12 12 0 1 1 4 17"/>')+'<b>10</b>';
+$('repeat').innerHTML=svg('<path d="M7 16V14Q7 9 12 9H25L21 5M25 16V18Q25 23 20 23H7L11 27 M25 9L21 13 M7 23L11 19"/>')
+function save(k,v){try{localStorage.setItem('eclipse.sample.'+k,v)}catch{}}
+function get(k){try{return Number(localStorage.getItem('eclipse.sample.'+k))||0}catch{return 0}}
+let queued=false;let speed=get('speed')||1,pending=get('time'),started=false,loading=false,failed=false,link='',fallback=false;
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+function draw(t){seek.value=t;seek.style.setProperty('--pct',100*t/seek.max+'%');$('elapsed').textContent=fmt(t);seek.setAttribute('aria-valuetext',fmt(t))}
+function move(t){pending=Math.max(0,Math.min(t,+seek.max));if(a.readyState)a.currentTime=pending;draw(pending);save('time',pending)}
+function state(){let p=!a.paused;btn.innerHTML=svg(p?'<path stroke-width="5" d="M11 7V25M21 7V25"/>':'<path fill="currentColor" d="M10 5L27 16L10 27Z"/>');btn.setAttribute('aria-label',p?'Pause':'Abspielen');$('toggle').textContent=p?'Pause':'Abspielen';$('mini').hidden=!started||btn.getBoundingClientRect().bottom>0}
+function rate(){a.defaultPlaybackRate=a.playbackRate=speed;$('speed').textContent=String(speed).replace('.',',')+'×';save('speed',speed)}
+$('speed').onclick=()=>{let rates=[.8,1,1.1,1.25,1.5,1.75,2];speed=rates[(rates.indexOf(speed)+1)%rates.length];rate()}
+$('repeat').onclick=()=>{a.loop=!a.loop;$('repeat').style.color=a.loop?'var(--accent)':'';$('repeat').setAttribute('aria-pressed',a.loop)}
+seek.oninput=()=>move(+seek.value);$('back').onclick=()=>move(+seek.value-10);$('forward').onclick=()=>move(+seek.value+10);$('reset').onclick=()=>move(0);
+a.onloadedmetadata=()=>{if(isFinite(a.duration)){seek.max=a.duration;$('duration').textContent=fmt(Math.round(a.duration));move(pending>=a.duration-.3?0:pending)}rate()}
+a.ontimeupdate=()=>{if(a.readyState){pending=a.currentTime;draw(pending);save('time',pending)}}
+a.onended=()=>{if(!a.loop){move(0);started=false;state()}}
+a.onplay=()=>{started=true;state()};a.onpause=state;a.onplaying=()=>msg.textContent='';a.onwaiting=()=>msg.textContent='Audio lädt …'
+async function source(local=false){loading=true;failed=false;fallback=local;
+try{let r=await fetch((local?'preview.json':'https://raw.githubusercontent.com/luca-toni-89/eclipse-reader/main/preview.json')+'?v='+Math.floor(Date.now()/3600000),{cache:'no-store',signal:AbortSignal.timeout(6500)});let u=new URL((await r.json()).url);if(u.protocol!=='https:'||!u.hostname.endsWith('.backblazeb2.com')||u.pathname!=='/file/bloodlegacy-eclipse-audio/eclipse/de/preview-01-13c5047737d8e89f.m4a')throw Error();link=u.href;a.src=link;loading=false;if(queued){queued=false;toggle();return}msg.textContent=started?'Zum Starten nochmals auf Play tippen.':''}
+catch{if(!local)return source(true);queued=false;loading=false;failed=true;msg.textContent='Hörprobe nicht erreichbar. Mit Play erneut versuchen.'}}
+a.onerror=()=>{if(!fallback){link='';source(true)}else{failed=true;msg.textContent='Audio nicht erreichbar. Mit Play erneut versuchen.'}state()}
+async function toggle(){if(!a.paused){a.pause();return}if(loading){queued=true;msg.textContent='Hörprobe lädt …';return}if(failed||!link)await source();if(failed)return;try{await a.play()}catch{if(!failed)msg.textContent='Zum Starten nochmals auf Play tippen.'}}
+btn.onclick=$('toggle').onclick=toggle;window.addEventListener('scroll',state,{passive:true});$('topBtn').onclick=()=>window.scrollTo(0,0);
+if('mediaSession'in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:'Der zweite Sonnenaufgang · Hörprobe',artist:'Luca Congiu',album:'Blood Legacy – Eclipse',artwork:[{src:canvas.toDataURL('image/jpeg'),sizes:'900x900',type:'image/jpeg'}]});for(let [k,v] of Object.entries({play:()=>a.play(),pause:()=>a.pause(),seekbackward:$('back').onclick,seekforward:$('forward').onclick,seekto:e=>move(e.seekTime)}))try{navigator.mediaSession.setActionHandler(k,v)}catch{}}
+draw(pending);state();rate();source()
+book.forEach((ep,i)=>{let d=document.createElement('details'),s=document.createElement('summary');s.innerHTML='<i>'+String(i+1).padStart(2,'0')+'</i><span></span>';s.lastChild.textContent=ep.name;d.append(s);let article=document.createElement('article');for(let [text] of ep.lines.slice(1)){let p=document.createElement('p');p.textContent=text;article.append(p)}d.append(article);$('chapters').append(d)})
+$('read').onclick=()=>{let d=$('chapters').firstChild;d.open=true;d.scrollIntoView()};$('size').onclick=()=>document.querySelectorAll('article').forEach(el=>el.style.fontSize=el.style.fontSize==='24px'?'18px':el.style.fontSize==='18px'?'20px':'24px')
 </script></html>
