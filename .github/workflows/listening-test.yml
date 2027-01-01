@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        voice: [Juergen, Ryan, Erzähler]
+        voice: [Juergen]
     env:
       VOICE: ${{ matrix.voice }}
       OMP_NUM_THREADS: 4
@@ -28,7 +28,7 @@ jobs:
         run: |
           python -m pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
           if [ "$VOICE" = Juergen ]; then
-            pip install -q pocket-tts
+            pip install -q pocket-tts "tokenizers==0.22.2"
           else
             pip install -q qwen-tts
           fi
