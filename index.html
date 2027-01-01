@@ -97,18 +97,32 @@ function selectTrack(n,start=false){
  if('mediaSession' in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:num(n)+' · '+book[n-1].name,artist:'Luca Congiu · Joerg',album:'Blood Legacy – Eclipse',artwork:[{src:artwork,sizes:'900x900',type:'image/jpeg'}]})
  if(start)toggle()
 }
-async function source(local=false){
- loading=true
+async function manifest(path){
+ let ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),6000)
  try{
- let r=await fetch((local?'tracks.json':'https://raw.githubusercontent.com/luca-toni-89/eclipse-reader/main/tracks.json')+'?v='+Math.floor(Date.now()/60000),{cache:'no-store',signal:AbortSignal.timeout(8000)})
+ let r=await fetch(path+'?release=joerg10&t='+Math.floor(Date.now()/60000),{cache:'no-store',signal:ctl.signal})
+ if(!r.ok)throw Error()
  let data=await r.json(),available={}
  for(let n=1;n<=book.length;n++)if(data[n]){
  let u=new URL(data[n]);if(u.protocol==='https:'&&u.hostname.endsWith('.backblazeb2.com')&&u.pathname==='/file/bloodlegacy-eclipse-audio/eclipse/de/joerg-'+num(n)+'.m4a')available[n]=u.href}
  if(!available[1])throw Error()
+ return available
+ }finally{clearTimeout(timer)}
+}
+async function source(){
+ loading=true
+ try{
+ const primary='https://raw.githubusercontent.com/luca-toni-89/eclipse-reader/main/tracks.json'
+ let available
+ try{available=await manifest(primary)}catch{}
+ if(!available||Object.keys(available).length<10){
+  try{let local=await manifest('tracks.json');available={...local,...available}}catch{}
+ }
+ if(!available?.[1])throw Error()
  tracks=available;loading=false
  let wanted=Number(new URLSearchParams(location.search).get('folge'))||get('current')
  let start=queued;queued=false;selectTrack(tracks[wanted]?wanted:1,start)
- }catch{if(!local)return source(true);queued=false;loading=false;failed=true;msg.textContent='Folgen nicht erreichbar. Mit Play erneut versuchen.'}
+ }catch{queued=false;loading=false;failed=true;msg.textContent='Folgen nicht erreichbar. Mit Play erneut versuchen.'}
 }
 a.onerror=()=>{failed=true;msg.textContent='Audio nicht erreichbar. Mit Play erneut versuchen.';state()}
 async function toggle(){
