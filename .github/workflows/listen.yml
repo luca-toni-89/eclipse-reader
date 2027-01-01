@@ -8,7 +8,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: eclipse-episodes
+concurrency:
+  group: eclipse-episodes
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 jobs:
   sample:
     runs-on: ubuntu-latest
@@ -22,8 +24,8 @@ jobs:
           B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
           B2_APPLICATION_KEY: ${{ secrets.B2_APPLICATION_KEY }}
         run: |
-          if ls .github/import-*.json >/dev/null 2>&1 && [ "$GITHUB_EVENT_NAME" = push ]; then command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg); fi
-          /usr/bin/python3 -I .github/listen.py
+          if ls .github/import-*.json >/dev/null 2>&1 && [ "$GITHUB_EVENT_NAME" = push ]; then command -v ffmpeg || (sudo timeout 45 apt-get -o Acquire::Retries=1 -o Acquire::https::Timeout=10 update || true; sudo timeout 120 apt-get -o Acquire::Retries=1 install --no-install-recommends -y ffmpeg); fi
+          /usr/bin/python3 -u -I .github/listen.py
       - name: Publish just the playback link
         run: |
           git config user.name 'github-actions[bot]'
