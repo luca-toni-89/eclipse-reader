@@ -23,14 +23,14 @@ article{max-width:660px;margin:auto;color:#eee3db;font:20px/1.65 Georgia,serif;p
 #library{scroll-margin:12px;border-top:1px solid var(--line);padding-top:18px}.row button{color:var(--soft)}footer{margin-top:26px}#mini{position:sticky;bottom:10px;width:100%;border-radius:18px;background:#292028;box-shadow:0 4px 20px #000a;z-index:3;padding:0 12px;color:#ffb18d;font-size:14px}#mini[hidden]{display:none}
 @media(max-width:760px){main{max-width:510px}header{height:58px}.hero{display:block;margin:20px 0 14px}figure{width:min(82vw,37svh,350px);margin:0 auto 22px}figcaption b{font-size:min(10.5vw,4.8svh,44px)}figcaption span{font-size:9px}h1{font-size:clamp(24px,6.65vw,32px);margin:7px 0}.by{font-size:14px}input{margin-top:8px}.controls{margin:8px 0 14px}#play{height:66px;width:66px}h2{font-size:24px}#library{padding-top:8px}}
 
-.episode{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:6px 0}.episode details{flex:1;border:0;min-width:0}.episode summary{gap:11px;line-height:1.4}.episode summary em{display:block;font:normal 12px system-ui;color:var(--soft);margin-top:4px}.episode button{border-radius:50%;color:#ff9278;background:#ff826611;align-self:flex-start;margin-top:10px}.episode.active button{background:var(--accent);color:#141014}.episode.active summary span{color:#ffaf94}.episode button:disabled{color:#aaa;background:transparent}.episode article{margin-left:-50px}.gap{border-left:2px solid var(--accent);padding-left:12px}.gap strong,#gapnote{font:600 13px system-ui;color:#ffad83;display:block}#gapnote{margin:10px 0 0}#gapnote:empty{display:none}#skip{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--soft);gap:12px}#skip button:disabled{opacity:.35}#auto{display:flex;align-items:center;gap:6px}#auto input{height:18px;width:18px;margin:0;appearance:auto}#retry{font-size:13px;color:var(--accent)}#catalog{color:var(--soft);font-size:13px}#library .row{gap:8px}#library h2{margin-right:auto}
+.episode{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:6px 0}.episode details{flex:1;border:0;min-width:0}.episode summary{gap:11px;line-height:1.4}.episode summary em{display:block;font:normal 12px system-ui;color:var(--soft);margin-top:4px}.episode button{border-radius:50%;color:#ff9278;background:#ff826611;align-self:flex-start;margin-top:10px}.episode.active button{background:var(--accent);color:#141014}.episode.active summary span{color:#ffaf94}.episode button:disabled{color:#aaa;background:transparent}.episode article{margin-left:-50px}.gap{border-left:2px solid var(--accent);padding-left:12px}.gap strong,#gapnote{font:600 13px system-ui;color:#ffad83;display:block}#gapnote{margin:10px 0 0}#gapnote:empty{display:none}#gapnote button{min-height:38px;padding:0 12px;margin:8px 8px 0 0;background:#ff82661a;border-radius:20px}.gap strong{scroll-margin:30px}.gap{padding-bottom:8px}#skip{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--soft);gap:12px}#skip button:disabled{opacity:.35}#auto{display:flex;align-items:center;gap:6px}#auto input{height:18px;width:18px;margin:0;appearance:auto}#retry{font-size:13px;color:var(--accent)}#catalog{color:var(--soft);font-size:13px}#library .row{gap:8px}#library h2{margin-right:auto}
 </style>
 <main><header><strong>BLOOD LEGACY</strong><button id="read"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>Mitlesen</button></header>
 <section class="hero"><figure><canvas width="900" height="900"></canvas><figcaption><span>Blood Legacy</span><b>ECLIPSE</b></figcaption></figure>
 <div><small>Folge 01 · Hörbuch</small><h1>Der zweite Sonnenaufgang</h1><div class="by">Luca Congiu &nbsp;·&nbsp; KI-Stimme Joerg · ElevenLabs</div>
-<div id="gapnote"></div><audio id="audio" preload="metadata" playsinline></audio>
+<div id="gapnote" aria-live="polite"></div><audio id="audio" preload="metadata" playsinline></audio>
 <input id="seek" aria-label="Wiedergabeposition" type="range" min="0" max="1800" step=".01" value="0"><div class="time"><span id="elapsed">0:00</span><span id="duration">–:––</span></div>
-<div class="controls"><button id="speed" aria-label="Geschwindigkeit ändern">1×</button><button id="back" aria-label="10 Sekunden zurück"></button><button id="play" aria-label="Abspielen"></button><button id="forward" aria-label="10 Sekunden vor"></button><button id="repeat" aria-label="Hörprobe wiederholen" aria-pressed="false"></button></div>
+<div class="controls"><button id="speed" aria-label="Geschwindigkeit ändern">1×</button><button id="back" aria-label="10 Sekunden zurück"></button><button id="play" aria-label="Abspielen"></button><button id="forward" aria-label="10 Sekunden vor"></button><button id="repeat" aria-label="Folge wiederholen" aria-pressed="false"></button></div>
 <div id="skip"><button id="prev">‹ Zurück</button><label id="auto"><input type="checkbox" id="continue">Autoplay</label><button id="next">Weiter ›</button></div><div id="message" role="status"></div><div class="meta"><span>Deutsch · M4A</span><button id="reset">Von Anfang an ↺</button></div></div></section>
 <section id="library"><div class="row"><h2>Alle Folgen</h2><span id="catalog"></span><button id="size" aria-label="Schriftgrösse ändern">Aᴀ</button></div><div id="chapters"></div></section><footer>© Luca Congiu · Blood Legacy – Eclipse</footer>
 <nav id="mini" hidden><button id="topBtn">↑ Zum Player</button><button id="toggle">Pause</button></nav></main>
@@ -84,7 +84,14 @@ function selectTrack(n,start=false){
  a.pause();current=n;save('current',n);pending=get('time'+n);link=tracks[n];failed=false
  document.querySelector('h1').textContent=book[n-1].name
  document.querySelector('.hero small').textContent='Folge '+num(n)+' · '+(partial(n)?'Hören & Lesen':'Hörbuch')
- $('gapnote').textContent=partial(n)?'Teilvertonung · Die markierten Abschnitte findest du unter „Mitlesen“.':''
+ $('gapnote').textContent=partial(n)?'Teilvertonung · Beim gesprochenen Hinweis hier weiterlesen.':''
+ if(partial(n)){
+ let bar=document.createElement('div')
+ rows[n-1].d.querySelectorAll('.gap strong').forEach(label=>{
+ let b=document.createElement('button');b.textContent=label.textContent
+ b.onclick=()=>{a.pause();started=true;rows[n-1].d.open=true;label.scrollIntoView();state()}
+ bar.append(b)})
+ $('gapnote').append(bar)}
  $('duration').textContent='–:––';seek.max=1800;draw(pending)
  a.src=link;a.load();rate();syncRows();msg.textContent=''
  if('mediaSession' in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:num(n)+' · '+book[n-1].name,artist:'Luca Congiu · Joerg',album:'Blood Legacy – Eclipse',artwork:[{src:artwork,sizes:'900x900',type:'image/jpeg'}]})
@@ -123,7 +130,7 @@ book.forEach((ep,i)=>{
  for(let [text,flag] of ep.lines.slice(1)){
  let p=document.createElement('p')
  if(flag){p.className='gap';if(!last){let label=document.createElement('strong');label.textContent='Lesepassage '+(++part);p.append(label)}}
- else if(last){let label=document.createElement('strong');label.textContent='Hier geht die Aufnahme weiter';label.style.font='600 13px system-ui';article.append(label)}
+ else if(last){let resume=document.createElement('button');resume.textContent='▶ Aufnahme fortsetzen';resume.style.cssText='color:var(--accent);font:600 15px system-ui;margin-bottom:14px';resume.onclick=()=>{if(current!==i+1)selectTrack(i+1,true);else if(a.paused)toggle()};article.append(resume)}
  p.append(text);article.append(p);last=flag
  }
  button.onclick=()=>{if(current===i+1)toggle();else selectTrack(i+1,true);window.scrollTo(0,0)}
