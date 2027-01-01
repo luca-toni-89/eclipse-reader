@@ -17,10 +17,12 @@ def request(url, headers, payload=None):
     parsed = urlsplit(url)
     require(parsed.scheme == 'https' and parsed.hostname and
             (parsed.hostname.endswith('.backblazeb2.com') or
+             ('X-Bz-File-Name' in headers and parsed.hostname.endswith('.backblaze.com')
+              and '/b2_upload_file/' in parsed.path) or
              parsed.hostname.endswith('.tts.speech.microsoft.com')), 'Wrong service host')
     conn = http.client.HTTPSConnection(parsed.hostname, timeout=80)
     try:
-        conn.request('GET' if payload is None else 'POST', parsed.path, payload, headers)
+        conn.request('GET' if payload is None else 'POST', parsed.path + ("?" + parsed.query if parsed.query else ""), payload, headers)
         response = conn.getresponse()
         require(response.status == 200, 'Service returned HTTP ' + str(response.status))
         return response.read()
@@ -146,7 +148,9 @@ def main():
                   'Content-Type':'audio/mp4','X-Bz-Content-Sha1':hashlib.sha1(payload).hexdigest()}
             response=json.loads(request(up['uploadUrl'],meta,payload))
             require(response['fileName']==name and response['contentLength']==len(payload),'Upload mismatch')
-            print('Verified private upload',name)
+            require(response.get('contentSha1')==meta['X-Bz-Content-Sha1'], 'Checksum mismatch')
+            with wave.open(str(wav),'rb') as audio:
+                print('Verified private upload',name,round(audio.getnframes()/audio.getframerate(),1),'seconds',len(payload),'bytes')
 
 
 if __name__=='__main__':
